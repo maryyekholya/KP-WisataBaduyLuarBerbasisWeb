@@ -1,0 +1,1222 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard – Cheppy Farm</title>
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --g50:#f0faf4;--g100:#d2f0e0;--g200:#a5e1c2;
+            --g300:#6dcc9e;--g400:#2fb878;--g500:#1a9e60;
+            --g600:#138049;--g700:#0e6338;--g800:#094a28;
+            --t400:#16c2b0;--t500:#0fa898;--t600:#0b8e81;
+            --a50:#fffbeb;--a100:#fef3c7;--a400:#f59e0b;--a600:#d97706;
+            --r50:#fef2f2;--r100:#fee2e2;--r400:#f87171;--r600:#dc2626;
+            --i50:#eef2ff;--i100:#e0e7ff;--i400:#818cf8;--i600:#4f46e5;
+            --n0:#ffffff;--n50:#f7faf8;--n100:#eef3f0;--n200:#d8e5dd;
+            --n300:#b3c9bc;--n400:#7d9e8a;--n500:#546b5d;
+            --n600:#3a4d42;--n700:#263530;--n800:#161f1b;
+            --fd:'Cormorant Garamond',Georgia,serif;
+            --fb:'Outfit',system-ui,sans-serif;
+            --r-sm:6px;--r-md:10px;--r-lg:16px;--r-xl:22px;
+            --sh1:0 1px 3px rgba(0,0,0,.06),0 1px 8px rgba(0,0,0,.04);
+            --sh2:0 4px 16px rgba(0,0,0,.09);
+            --nav-h:64px;
+        }
+
+        body { font-family:var(--fb); background:#eef4f0; color:var(--n700); min-height:100vh; }
+
+        /* ─── NAVBAR ─── */
+        .navbar {
+            position:sticky; top:0; z-index:100;
+            height:var(--nav-h);
+            background:var(--g800);
+            display:flex; align-items:center;
+            padding:0 2rem;
+            box-shadow:0 2px 12px rgba(0,0,0,.18);
+        }
+        .nav-brand {
+            display:flex; align-items:center; gap:10px; text-decoration:none;
+            flex-shrink:0;
+        }
+        .nav-emblem {
+            width:36px; height:36px; border-radius:10px;
+            background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.15);
+            display:flex; align-items:center; justify-content:center;
+        }
+        .nav-emblem i { color:var(--g300); font-size:15px; }
+        .nav-brand-name { font-family:var(--fd); font-size:17px; color:#fff; font-weight:600; line-height:1.1; }
+        .nav-brand-sub  { font-size:9px; color:rgba(255,255,255,.4); letter-spacing:1.5px; text-transform:uppercase; }
+
+        .nav-links {
+            display:flex; align-items:center; gap:2px;
+            margin:0 2rem; flex:1;
+        }
+        .nav-link {
+            display:flex; align-items:center; gap:7px;
+            padding:7px 14px; border-radius:var(--r-md);
+            font-size:13px; color:rgba(255,255,255,.65);
+            text-decoration:none; transition:all .15s;
+            white-space:nowrap; position:relative;
+        }
+        .nav-link i { font-size:12px; }
+        .nav-link:hover { color:#fff; background:rgba(255,255,255,.09); }
+        .nav-link.active { color:#fff; background:rgba(47,184,120,.22); }
+        .nav-link.active i { color:var(--g300); }
+        .nav-badge {
+            position:absolute; top:4px; right:6px;
+            width:8px; height:8px; border-radius:50%;
+            background:var(--r600); border:1.5px solid var(--g800);
+        }
+
+        .nav-right { display:flex; align-items:center; gap:12px; margin-left:auto; }
+        .nav-avatar-btn {
+            display:flex; align-items:center; gap:9px;
+            padding:6px 12px; border-radius:50px;
+            background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.12);
+            cursor:pointer; transition:all .15s; position:relative;
+        }
+        .nav-avatar-btn:hover { background:rgba(255,255,255,.14); }
+        .nav-avatar {
+            width:30px; height:30px; border-radius:50%;
+            background:rgba(47,184,120,.3); border:1.5px solid rgba(47,184,120,.4);
+            display:flex; align-items:center; justify-content:center;
+            font-family:var(--fd); font-size:13px; font-weight:600; color:var(--g300);
+            flex-shrink:0;
+        }
+        .nav-uname { font-size:13px; color:rgba(255,255,255,.85); font-weight:500; }
+        .nav-urole { font-size:10px; color:rgba(255,255,255,.4); }
+        .nav-chevron { color:rgba(255,255,255,.4); font-size:10px; transition:transform .2s; }
+
+        /* Dropdown */
+        .nav-dropdown {
+            position:absolute; top:calc(100% + 8px); right:0;
+            background:var(--n0); border:1px solid var(--n200);
+            border-radius:var(--r-lg); box-shadow:var(--sh2);
+            min-width:180px; padding:6px;
+            opacity:0; visibility:hidden; transform:translateY(-6px);
+            transition:all .18s; z-index:200;
+        }
+        .nav-avatar-btn:focus-within .nav-dropdown,
+        .nav-avatar-btn.open .nav-dropdown {
+            opacity:1; visibility:visible; transform:translateY(0);
+        }
+        .nav-avatar-btn.open .nav-chevron { transform:rotate(180deg); }
+        .dd-item {
+            display:flex; align-items:center; gap:9px;
+            padding:8px 12px; border-radius:var(--r-sm);
+            font-size:13px; color:var(--n600);
+            text-decoration:none; cursor:pointer; transition:all .12s;
+            border:none; background:none; width:100%; font-family:var(--fb);
+        }
+        .dd-item i { width:16px; text-align:center; font-size:12px; color:var(--n400); }
+        .dd-item:hover { background:var(--g50); color:var(--g700); }
+        .dd-item:hover i { color:var(--g500); }
+        .dd-sep { height:1px; background:var(--n100); margin:4px 0; }
+        .dd-item.danger { color:var(--r600); }
+        .dd-item.danger i { color:var(--r400); }
+        .dd-item.danger:hover { background:var(--r50); }
+
+        /* Mobile hamburger */
+        .nav-toggle { display:none; background:none; border:none; color:rgba(255,255,255,.7); font-size:18px; cursor:pointer; padding:4px 8px; }
+
+        /* ─── PAGE TABS ─── */
+        .page-tabs {
+            background:var(--n0); border-bottom:1px solid var(--n200);
+            padding:0 2rem;
+            display:flex; align-items:center; gap:0;
+            overflow-x:auto; box-shadow:var(--sh1);
+        }
+        .page-tab {
+            display:flex; align-items:center; gap:7px;
+            padding:14px 20px; font-size:13px; font-weight:500;
+            color:var(--n400); border-bottom:2.5px solid transparent;
+            cursor:pointer; white-space:nowrap; transition:all .15s;
+            text-decoration:none; border:none; background:none; font-family:var(--fb);
+        }
+        .page-tab i { font-size:12px; }
+        .page-tab:hover { color:var(--g600); }
+        .page-tab.active { color:var(--g600); border-bottom-color:var(--g500); font-weight:600; }
+        .tab-count {
+            display:inline-flex; align-items:center; justify-content:center;
+            min-width:18px; height:18px; padding:0 5px;
+            border-radius:50px; background:var(--r100); color:var(--r600);
+            font-size:10px; font-weight:700;
+        }
+        .tab-count.green { background:var(--g100); color:var(--g700); }
+
+        /* ─── CONTENT ─── */
+        .content { padding:2rem; max-width:1200px; margin:0 auto; }
+
+        /* Tab panels */
+        .tab-panel { display:none; }
+        .tab-panel.active { display:block; }
+
+        /* ─── HERO ─── */
+        .hero-banner {
+            border-radius:var(--r-xl); padding:1.75rem 2rem;
+            margin-bottom:2rem; overflow:hidden; position:relative;
+            background:linear-gradient(125deg,var(--g700) 0%,var(--g500) 55%,var(--t500) 100%);
+        }
+        .hero-banner::before {
+            content:''; position:absolute;
+            width:320px; height:320px; border-radius:50%;
+            background:rgba(255,255,255,.055); right:-70px; top:-120px;
+        }
+        .hero-banner::after {
+            content:''; position:absolute;
+            width:180px; height:180px; border-radius:50%;
+            background:rgba(255,255,255,.04); right:120px; bottom:-80px;
+        }
+        .hero-inner { position:relative; z-index:1; display:flex; align-items:center; justify-content:space-between; gap:1rem; }
+        .hero-eyebrow { font-size:10.5px; letter-spacing:2.5px; text-transform:uppercase; color:rgba(255,255,255,.6); margin-bottom:6px; }
+        .hero-heading { font-family:var(--fd); font-size:26px; font-weight:700; color:#fff; margin-bottom:4px; }
+        .hero-sub { font-size:13px; color:rgba(255,255,255,.7); font-weight:300; }
+        .hero-badge {
+            padding:8px 18px; border-radius:50px;
+            border:1px solid rgba(255,255,255,.25); background:rgba(255,255,255,.12);
+            color:#fff; font-size:12.5px; font-weight:500;
+            display:flex; align-items:center; gap:8px; white-space:nowrap;
+        }
+
+        /* ─── STATS ─── */
+        .stats { display:grid; grid-template-columns:repeat(3,1fr); gap:1rem; margin-bottom:2rem; }
+        .stat-card {
+            background:var(--n0); border-radius:var(--r-lg);
+            border:1px solid var(--n200); padding:1.25rem;
+            position:relative; overflow:hidden;
+            box-shadow:var(--sh1); transition:transform .2s,box-shadow .2s;
+        }
+        .stat-card:hover { transform:translateY(-2px); box-shadow:var(--sh2); }
+        .stat-icon-wrap { width:42px; height:42px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:17px; margin-bottom:14px; }
+        .si-green  { background:var(--g50);  color:var(--g600); }
+        .si-indigo { background:var(--i50);  color:var(--i600); }
+        .si-red    { background:var(--r50);  color:var(--r600); }
+        .stat-value { font-family:var(--fd); font-size:2.2rem; font-weight:700; line-height:1; }
+        .sv-green  { color:var(--g600); } .sv-indigo { color:var(--i600); } .sv-red { color:var(--r600); }
+        .stat-label { font-size:12px; color:var(--n400); margin-top:5px; font-weight:500; }
+        .stat-accent { position:absolute; bottom:0; left:0; right:0; height:3px; }
+        .sa-green  { background:linear-gradient(90deg,var(--g400),var(--t400)); }
+        .sa-indigo { background:linear-gradient(90deg,var(--i400),#a78bfa); }
+        .sa-red    { background:linear-gradient(90deg,var(--r400),#fb923c); }
+
+        /* ─── CARD ─── */
+        .card {
+            background:var(--n0); border-radius:var(--r-lg);
+            border:1px solid var(--n200); overflow:hidden;
+            box-shadow:var(--sh1); margin-bottom:1.5rem;
+        }
+        .card-head {
+            padding:1rem 1.5rem; border-bottom:1px solid var(--n100);
+            display:flex; align-items:center; justify-content:space-between;
+        }
+        .card-title {
+            font-family:var(--fd); font-size:16px; font-weight:600;
+            color:var(--n700); display:flex; align-items:center; gap:9px;
+        }
+        .ct-dot { width:8px; height:8px; border-radius:50%; flex-shrink:0; }
+        .ct-dot-green { background:var(--g400); }
+        .ct-dot-teal  { background:var(--t400); }
+        .ct-dot-indigo { background:var(--i400); }
+        .ct-dot-amber  { background:var(--a400); }
+        .ct-dot-red    { background:var(--r400); }
+
+        .chip {
+            display:inline-flex; align-items:center; gap:5px;
+            padding:4px 12px; border-radius:50px;
+            font-size:11.5px; font-weight:600; border:1px solid;
+        }
+        .chip-green { background:var(--g50); color:var(--g700); border-color:var(--g200); }
+        .chip-teal  { background:#e0f7f5; color:var(--t600); border-color:#b2e9e4; }
+        .chip-indigo{ background:var(--i50); color:var(--i600); border-color:var(--i100); }
+        .chip-amber { background:var(--a50); color:var(--a600); border-color:var(--a100); }
+        .chip-red   { background:var(--r50); color:var(--r600); border-color:var(--r100); }
+
+        /* ─── TABLE ─── */
+        .table-wrap { overflow-x:auto; }
+        table { width:100%; border-collapse:collapse; }
+        thead tr { background:var(--n50); }
+        th {
+            padding:10px 16px; font-size:10px; font-weight:700;
+            color:var(--n400); text-transform:uppercase; letter-spacing:1.2px;
+            text-align:left; border-bottom:1.5px solid var(--n100); white-space:nowrap;
+        }
+        td { padding:13px 16px; font-size:13.5px; border-bottom:1px solid var(--n100); vertical-align:middle; }
+        tbody tr:last-child td { border-bottom:none; }
+        tbody tr:hover { background:var(--g50); }
+
+        .pkg-name { font-weight:600; color:var(--n700); }
+        .pkg-desc { font-size:12px; color:var(--n400); margin-top:2px; max-width:220px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+        .price-tag { font-weight:600; color:var(--g600); font-size:14px; }
+
+        .duration-pill {
+            display:inline-flex; align-items:center; gap:5px;
+            padding:4px 11px; border-radius:50px;
+            background:var(--a50); color:var(--a600);
+            border:1px solid var(--a100); font-size:12px; font-weight:500;
+        }
+
+        .date-cell strong { display:block; font-weight:500; color:var(--n700); }
+        .date-cell span { font-size:12px; color:var(--n400); }
+
+        .slot-wrap { display:flex; align-items:center; gap:8px; min-width:110px; }
+        .slot-track { flex:1; height:5px; border-radius:3px; background:var(--n200); overflow:hidden; }
+        .slot-fill { height:100%; border-radius:3px; background:linear-gradient(90deg,var(--g400),var(--t400)); }
+        .slot-fill.full { background:linear-gradient(90deg,var(--r400),#fb923c); }
+        .slot-text { font-size:11.5px; color:var(--n400); white-space:nowrap; }
+        .slot-text.full { color:var(--r600); font-weight:600; }
+
+        /* Status badges */
+        .status-pill {
+            display:inline-flex; align-items:center; gap:5px;
+            padding:3px 10px; border-radius:50px;
+            font-size:11px; font-weight:600; border:1px solid;
+        }
+        .sp-pending  { background:var(--a50);  color:var(--a600); border-color:var(--a100); }
+        .sp-confirmed{ background:var(--g50);  color:var(--g600); border-color:var(--g200); }
+        .sp-cancelled{ background:var(--r50);  color:var(--r600); border-color:var(--r100); }
+        .sp-paid     { background:var(--g50);  color:var(--g600); border-color:var(--g200); }
+        .sp-unpaid   { background:var(--r50);  color:var(--r600); border-color:var(--r100); }
+        .sp-refunded { background:var(--i50);  color:var(--i600); border-color:var(--i100); }
+
+        /* ─── BUTTONS ─── */
+        .btn {
+            display:inline-flex; align-items:center; gap:6px;
+            padding:7px 16px; border-radius:50px;
+            font-size:12.5px; font-weight:500; cursor:pointer;
+            border:1.5px solid; font-family:var(--fb);
+            transition:all .15s; white-space:nowrap; text-decoration:none;
+        }
+        .btn:active { transform:scale(.97); }
+        .btn i { font-size:11px; }
+        .btn-outline { background:var(--g50); color:var(--g700); border-color:var(--g200); }
+        .btn-outline:hover { background:var(--g100); border-color:var(--g300); }
+        .btn-primary { background:var(--g600); color:#fff; border-color:var(--g600); }
+        .btn-primary:hover { background:var(--g700); }
+        .btn-danger  { background:var(--r50);  color:var(--r600); border-color:var(--r200,#fca5a5); }
+        .btn-danger:hover  { background:var(--r100); }
+        .btn-disabled { background:var(--n100); color:var(--n400); border-color:var(--n200); cursor:not-allowed; }
+
+        /* ─── EMPTY STATE ─── */
+        .empty-state { padding:3rem 2rem; text-align:center; }
+        .empty-icon { font-size:2.5rem; color:var(--n300); margin-bottom:.875rem; }
+        .empty-title { font-family:var(--fd); font-size:1.1rem; color:var(--n500); margin-bottom:.375rem; }
+        .empty-sub { font-size:13px; color:var(--n400); }
+
+        /* ─── MODAL ─── */
+        .modal-overlay {
+            position:fixed; inset:0; z-index:500;
+            background:rgba(0,0,0,.45); backdrop-filter:blur(3px);
+            display:flex; align-items:center; justify-content:center;
+            padding:1rem;
+            opacity:0; visibility:hidden; transition:all .2s;
+        }
+        .modal-overlay.open { opacity:1; visibility:visible; }
+        .modal {
+            background:var(--n0); border-radius:var(--r-xl);
+            width:100%; max-width:520px;
+            box-shadow:0 20px 60px rgba(0,0,0,.2);
+            transform:translateY(16px); transition:transform .2s;
+            overflow:hidden; max-height:90vh; display:flex; flex-direction:column;
+        }
+        .modal-overlay.open .modal { transform:translateY(0); }
+        .modal-head {
+            padding:1.25rem 1.5rem; border-bottom:1px solid var(--n100);
+            display:flex; align-items:center; justify-content:space-between;
+            background:linear-gradient(135deg,var(--g700),var(--g500));
+            flex-shrink:0;
+        }
+        .modal-title { font-family:var(--fd); font-size:18px; font-weight:700; color:#fff; }
+        .modal-subtitle { font-size:12px; color:rgba(255,255,255,.65); margin-top:2px; }
+        .modal-close {
+            width:32px; height:32px; border-radius:50%;
+            background:rgba(255,255,255,.15); border:none; color:#fff;
+            display:flex; align-items:center; justify-content:center;
+            cursor:pointer; transition:background .15s; flex-shrink:0;
+        }
+        .modal-close:hover { background:rgba(255,255,255,.25); }
+        .modal-body { padding:1.5rem; overflow-y:auto; flex:1; }
+        .modal-foot {
+            padding:1rem 1.5rem; border-top:1px solid var(--n100);
+            display:flex; gap:10px; justify-content:flex-end;
+            flex-shrink:0;
+        }
+
+        /* ─── FORM ─── */
+        .form-group { margin-bottom:1.25rem; }
+        .form-label { display:block; font-size:12px; font-weight:600; color:var(--n600); margin-bottom:6px; letter-spacing:.3px; }
+        .form-label span { color:var(--r600); }
+        .form-input, .form-select, .form-textarea {
+            width:100%; padding:9px 13px; border-radius:var(--r-md);
+            border:1.5px solid var(--n200); font-family:var(--fb);
+            font-size:13.5px; color:var(--n700);
+            background:var(--n0); transition:border-color .15s, box-shadow .15s;
+        }
+        .form-input:focus, .form-select:focus, .form-textarea:focus {
+            outline:none; border-color:var(--g400);
+            box-shadow:0 0 0 3px rgba(47,184,120,.12);
+        }
+        .form-textarea { resize:vertical; min-height:80px; }
+        .form-hint { font-size:11px; color:var(--n400); margin-top:4px; }
+        .form-row { display:grid; grid-template-columns:1fr 1fr; gap:1rem; }
+
+        /* Info box */
+        .info-box {
+            padding:12px 16px; border-radius:var(--r-md);
+            background:var(--g50); border:1px solid var(--g200);
+            font-size:13px; color:var(--g700);
+            display:flex; gap:10px; align-items:flex-start; margin-bottom:1.25rem;
+        }
+        .info-box i { color:var(--g500); margin-top:1px; flex-shrink:0; }
+        .info-box.amber { background:var(--a50); border-color:var(--a100); color:var(--a600); }
+        .info-box.amber i { color:var(--a400); }
+
+        /* ─── TICKET CARD ─── */
+        .ticket-card {
+            border:1px solid var(--n200); border-radius:var(--r-lg);
+            overflow:hidden; margin-bottom:1rem; box-shadow:var(--sh1);
+        }
+        .ticket-head {
+            background:linear-gradient(135deg,var(--g700),var(--g500));
+            padding:1rem 1.5rem; display:flex; align-items:center; justify-content:space-between;
+        }
+        .ticket-head-left h3 { font-family:var(--fd); font-size:16px; color:#fff; }
+        .ticket-head-left p  { font-size:12px; color:rgba(255,255,255,.65); margin-top:2px; }
+        .ticket-code {
+            background:rgba(255,255,255,.15); border:1px solid rgba(255,255,255,.25);
+            border-radius:var(--r-sm); padding:5px 12px;
+            font-family:monospace; font-size:14px; color:#fff; letter-spacing:2px;
+        }
+        .ticket-body { padding:1.25rem 1.5rem; display:flex; gap:1.5rem; flex-wrap:wrap; }
+        .ticket-detail { flex:1; min-width:140px; }
+        .ticket-detail-label { font-size:10px; font-weight:700; color:var(--n400); text-transform:uppercase; letter-spacing:.8px; margin-bottom:3px; }
+        .ticket-detail-val   { font-size:13.5px; font-weight:600; color:var(--n700); }
+        .ticket-footer {
+            padding:.875rem 1.5rem; background:var(--n50); border-top:1px dashed var(--n200);
+            display:flex; align-items:center; justify-content:space-between;
+        }
+        .ticket-qr {
+            width:56px; height:56px; border-radius:8px;
+            background:var(--n200); display:flex; align-items:center; justify-content:center;
+            color:var(--n400); font-size:22px;
+        }
+
+        /* ─── ALERTS ─── */
+        .alert {
+            padding:12px 16px; border-radius:var(--r-md); margin-bottom:1rem;
+            font-size:13px; display:flex; gap:10px; align-items:center;
+            border:1px solid;
+        }
+        .alert-success { background:var(--g50); color:var(--g700); border-color:var(--g200); }
+        .alert-error   { background:var(--r50); color:var(--r600); border-color:var(--r100); }
+
+        /* ─── MOBILE NAV ─── */
+        .mobile-nav {
+            display:none; position:fixed; bottom:0; left:0; right:0; z-index:100;
+            background:var(--g800); border-top:1px solid rgba(255,255,255,.08);
+            padding:.5rem 0 .75rem;
+        }
+        .mobile-nav-inner { display:flex; justify-content:space-around; }
+        .mob-nav-btn {
+            display:flex; flex-direction:column; align-items:center; gap:3px;
+            color:rgba(255,255,255,.55); font-size:10px; cursor:pointer;
+            background:none; border:none; font-family:var(--fb); padding:4px 12px;
+            border-radius:var(--r-md); transition:all .15s;
+        }
+        .mob-nav-btn i { font-size:18px; }
+        .mob-nav-btn.active { color:var(--g300); }
+        .mob-nav-btn:hover  { color:#fff; }
+
+        /* ─── RESPONSIVE ─── */
+        @media (max-width:768px) {
+            .nav-links { display:none; }
+            .page-tabs { display:none; }
+            .mobile-nav { display:block; }
+            .content { padding:1rem; padding-bottom:6rem; }
+            .stats { grid-template-columns:1fr 1fr; }
+            .hero-badge { display:none; }
+            .form-row { grid-template-columns:1fr; }
+        }
+        @media (max-width:480px) {
+            .stats { grid-template-columns:1fr; }
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width:6px; height:6px; }
+        ::-webkit-scrollbar-track { background:transparent; }
+        ::-webkit-scrollbar-thumb { background:var(--n300); border-radius:3px; }
+    </style>
+</head>
+
+<body>
+
+{{-- ═══ NAVBAR ═══ --}}
+<nav class="navbar">
+    <a href="#" class="nav-brand">
+        <div class="nav-emblem"><i class="fas fa-leaf"></i></div>
+        <div>
+            <div class="nav-brand-name">Cheppy Farm</div>
+            <div class="nav-brand-sub">Edu Wisata</div>
+        </div>
+    </a>
+
+    <div class="nav-links">
+        <a href="#" class="nav-link active" onclick="switchTab('dashboard',this)">
+            <i class="fas fa-th-large"></i> Dashboard
+        </a>
+        <a href="#" class="nav-link" onclick="switchTab('paket',this)">
+            <i class="fas fa-boxes"></i> Paket Wisata
+        </a>
+        <a href="#" class="nav-link" onclick="switchTab('jadwal',this)">
+            <i class="fas fa-calendar-alt"></i> Jadwal
+            <span class="tab-count green">{{ $packages->count() }}</span>
+        </a>
+        <a href="#" class="nav-link" onclick="switchTab('reservasi',this)">
+            <i class="fas fa-bookmark"></i> Reservasi Saya
+        </a>
+        <a href="#" class="nav-link" onclick="switchTab('pembayaran',this)" style="position:relative">
+            <i class="fas fa-credit-card"></i> Pembayaran
+            @isset($myPayments)
+                @if($myPayments->where('status','unpaid')->count() > 0)
+                    <span class="nav-badge"></span>
+                @endif
+            @endisset
+        </a>
+        <a href="#" class="nav-link" onclick="switchTab('tiket',this)">
+            <i class="fas fa-ticket-alt"></i> Tiket Saya
+        </a>
+    </div>
+
+    <div class="nav-right">
+        <div class="nav-avatar-btn" id="avatarBtn" onclick="toggleDropdown(this)">
+            <div class="nav-avatar">{{ strtoupper(substr($user->name, 0, 2)) }}</div>
+            <div style="display:none" class="nav-uname-wrap d-sm">
+                <div class="nav-uname">{{ Str::words($user->name, 2, '') }}</div>
+                <div class="nav-urole">Member</div>
+            </div>
+            <i class="fas fa-chevron-down nav-chevron"></i>
+
+            <div class="nav-dropdown">
+                <a href="#" class="dd-item" onclick="switchTab('profil',null);closeDropdown()">
+                    <i class="fas fa-user-circle"></i> Profil Saya
+                </a>
+                <div class="dd-sep"></div>
+                <form method="POST" action="{{ route('logout') }}" style="margin:0">
+                    @csrf
+                    <button type="submit" class="dd-item danger">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</nav>
+
+{{-- ═══ MAIN CONTENT ═══ --}}
+<div class="content">
+
+    {{-- Flash messages --}}
+    @if(session('success'))
+    <div class="alert alert-success"><i class="fas fa-check-circle"></i> {{ session('success') }}</div>
+    @endif
+    @if(session('error'))
+    <div class="alert alert-error"><i class="fas fa-exclamation-circle"></i> {{ session('error') }}</div>
+    @endif
+
+    {{-- ══════════════════════════════════
+         TAB: DASHBOARD
+    ══════════════════════════════════ --}}
+    <div class="tab-panel active" id="panel-dashboard">
+
+        {{-- HERO --}}
+        <div class="hero-banner">
+            <div class="hero-inner">
+                <div>
+                    <div class="hero-eyebrow">Selamat Datang Kembali</div>
+                    <div class="hero-heading">{{ $user->name }}</div>
+                    <div class="hero-sub">Kelola reservasi, tiket, dan jadwal wisata Baduy Luar Anda</div>
+                </div>
+                <div class="hero-badge"><i class="fas fa-leaf"></i> Member Aktif</div>
+            </div>
+        </div>
+
+        {{-- STATS --}}
+        <div class="stats">
+            <div class="stat-card">
+                <div class="stat-icon-wrap si-green"><i class="fas fa-suitcase-rolling"></i></div>
+                <div class="stat-value sv-green">
+                    @isset($myReservations)
+                        {{ $myReservations->where('status','!=','cancelled')->count() }}
+                    @else 0 @endisset
+                </div>
+                <div class="stat-label">Reservasi Aktif</div>
+                <div class="stat-accent sa-green"></div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon-wrap si-indigo"><i class="fas fa-ticket-alt"></i></div>
+                <div class="stat-value sv-indigo">
+                    @isset($myTickets){{ $myTickets->count() }}@else 0 @endisset
+                </div>
+                <div class="stat-label">Tiket Digital</div>
+                <div class="stat-accent sa-indigo"></div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon-wrap si-red"><i class="fas fa-file-invoice-dollar"></i></div>
+                <div class="stat-value sv-red">
+                    @isset($myPayments){{ $myPayments->where('status','unpaid')->count() }}@else 0 @endisset
+                </div>
+                <div class="stat-label">Tagihan Belum Lunas</div>
+                <div class="stat-accent sa-red"></div>
+            </div>
+        </div>
+
+        {{-- Quick jadwal tersedia --}}
+        <div class="card">
+            <div class="card-head">
+                <div class="card-title"><span class="ct-dot ct-dot-teal"></span>Jadwal Mendatang</div>
+                <button class="btn btn-outline" onclick="switchTab('jadwal',null)" style="font-size:12px;padding:5px 14px">
+                    <i class="fas fa-arrow-right"></i> Lihat Semua
+                </button>
+            </div>
+            <div class="table-wrap">
+                @if($schedules->isEmpty())
+                <div class="empty-state">
+                    <div class="empty-icon"><i class="fas fa-calendar-times"></i></div>
+                    <div class="empty-title">Belum ada jadwal</div>
+                    <div class="empty-sub">Jadwal akan tampil di sini</div>
+                </div>
+                @else
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Paket</th><th>Tanggal</th><th>Waktu</th><th>Slot</th><th>Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach($schedules->take(4) as $sched)
+                        @php
+                            $total = $sched->available_slots + $sched->booked_slots;
+                            $pct   = $total > 0 ? round(($sched->booked_slots/$total)*100) : 0;
+                            $isFull = $sched->available_slots == 0;
+                        @endphp
+                        <tr>
+                            <td style="font-weight:600">{{ $sched->package->name ?? '-' }}</td>
+                            <td>
+                                <div class="date-cell">
+                                    <strong>{{ \Carbon\Carbon::parse($sched->visit_date)->translatedFormat('d M Y') }}</strong>
+                                    <span>{{ \Carbon\Carbon::parse($sched->visit_date)->translatedFormat('l') }}</span>
+                                </div>
+                            </td>
+                            <td style="font-size:12.5px;color:var(--n400)">
+                                <i class="fas fa-clock" style="color:var(--t400);margin-right:4px;font-size:11px"></i>
+                                {{ $sched->start_time }} – {{ $sched->end_time }}
+                            </td>
+                            <td>
+                                <div class="slot-wrap">
+                                    <div class="slot-track"><div class="slot-fill {{ $isFull?'full':'' }}" style="width:{{ $pct }}%"></div></div>
+                                    <span class="slot-text {{ $isFull?'full':'' }}">
+                                        @if($isFull) Penuh @else {{ $sched->available_slots }}/{{ $total }} @endif
+                                    </span>
+                                </div>
+                            </td>
+                            <td>
+                                @if($isFull)
+                                    <button class="btn btn-disabled" disabled><i class="fas fa-ban"></i> Penuh</button>
+                                @else
+                                    <button class="btn btn-primary" onclick="openBookModal({{ $sched->id }}, '{{ $sched->package->name ?? '' }}', '{{ \Carbon\Carbon::parse($sched->visit_date)->translatedFormat('d M Y') }}', '{{ $sched->start_time }} – {{ $sched->end_time }}', {{ $sched->package->price_per_person ?? 0 }}, {{ $sched->package->min_persons ?? 1 }}, {{ $sched->package->max_persons ?? 20 }}, {{ $sched->available_slots }})">
+                                        <i class="fas fa-hand-pointer"></i> Pesan
+                                    </button>
+                                @endif
+                            </td>
+                        </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+                @endif
+            </div>
+        </div>
+    </div>
+
+    {{-- ══════════════════════════════════
+         TAB: PAKET WISATA
+    ══════════════════════════════════ --}}
+    <div class="tab-panel" id="panel-paket">
+        <div class="card">
+            <div class="card-head">
+                <div class="card-title"><span class="ct-dot ct-dot-green"></span>Paket Wisata Tersedia</div>
+                <span class="chip chip-green"><i class="fas fa-boxes" style="font-size:10px"></i> {{ $packages->count() }} Paket</span>
+            </div>
+            <div class="table-wrap">
+                @if($packages->isEmpty())
+                <div class="empty-state">
+                    <div class="empty-icon"><i class="fas fa-box-open"></i></div>
+                    <div class="empty-title">Belum ada paket wisata</div>
+                    <div class="empty-sub">Paket wisata akan ditampilkan di sini</div>
+                </div>
+                @else
+                <table>
+                    <thead>
+                        <tr><th>Nama Paket</th><th>Harga / Orang</th><th>Durasi</th><th>Kapasitas</th><th>Aksi</th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach($packages as $pkg)
+                        <tr>
+                            <td>
+                                <div class="pkg-name">{{ $pkg->name }}</div>
+                                <div class="pkg-desc">{{ $pkg->description }}</div>
+                            </td>
+                            <td><span class="price-tag">Rp {{ number_format($pkg->price_per_person, 0, ',', '.') }}</span></td>
+                            <td><span class="duration-pill"><i class="fas fa-clock" style="font-size:10px"></i> {{ $pkg->duration_hours }} jam</span></td>
+                            <td style="font-size:12.5px;color:var(--n400)">{{ $pkg->min_persons }}–{{ $pkg->max_persons }} orang</td>
+                            <td>
+                                <button class="btn btn-outline" onclick="switchTab('jadwal',null)">
+                                    <i class="fas fa-calendar-alt"></i> Lihat Jadwal
+                                </button>
+                            </td>
+                        </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+                @endif
+            </div>
+        </div>
+    </div>
+
+    {{-- ══════════════════════════════════
+         TAB: JADWAL KUNJUNGAN
+    ══════════════════════════════════ --}}
+    <div class="tab-panel" id="panel-jadwal">
+        <div class="card">
+            <div class="card-head">
+                <div class="card-title"><span class="ct-dot ct-dot-teal"></span>Jadwal Kunjungan</div>
+                <span class="chip chip-teal"><i class="fas fa-calendar-check" style="font-size:10px"></i> Tersedia</span>
+            </div>
+            <div class="table-wrap">
+                @if($schedules->isEmpty())
+                <div class="empty-state">
+                    <div class="empty-icon"><i class="fas fa-calendar-times"></i></div>
+                    <div class="empty-title">Belum ada jadwal tersedia</div>
+                    <div class="empty-sub">Jadwal baru akan segera ditambahkan</div>
+                </div>
+                @else
+                <table>
+                    <thead>
+                        <tr><th>Paket</th><th>Tanggal</th><th>Waktu</th><th>Harga/Orang</th><th>Ketersediaan</th><th>Aksi</th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach($schedules as $sched)
+                        @php
+                            $total  = $sched->available_slots + $sched->booked_slots;
+                            $pct    = $total > 0 ? round(($sched->booked_slots/$total)*100) : 0;
+                            $isFull = $sched->available_slots == 0;
+                        @endphp
+                        <tr>
+                            <td style="font-weight:600">{{ $sched->package->name ?? '-' }}</td>
+                            <td>
+                                <div class="date-cell">
+                                    <strong>{{ \Carbon\Carbon::parse($sched->visit_date)->translatedFormat('d M Y') }}</strong>
+                                    <span>{{ \Carbon\Carbon::parse($sched->visit_date)->translatedFormat('l') }}</span>
+                                </div>
+                            </td>
+                            <td style="font-size:12.5px;color:var(--n400);white-space:nowrap">
+                                <i class="fas fa-clock" style="color:var(--t400);margin-right:4px;font-size:11px"></i>
+                                {{ $sched->start_time }} – {{ $sched->end_time }}
+                            </td>
+                            <td><span class="price-tag">Rp {{ number_format($sched->package->price_per_person ?? 0, 0, ',', '.') }}</span></td>
+                            <td>
+                                <div class="slot-wrap">
+                                    <div class="slot-track"><div class="slot-fill {{ $isFull?'full':'' }}" style="width:{{ $pct }}%"></div></div>
+                                    <span class="slot-text {{ $isFull?'full':'' }}">
+                                        @if($isFull) Penuh @else {{ $sched->available_slots }}/{{ $total }} @endif
+                                    </span>
+                                </div>
+                            </td>
+                            <td>
+                                @if($isFull)
+                                    <button class="btn btn-disabled" disabled><i class="fas fa-ban"></i> Penuh</button>
+                                @else
+                                    <button class="btn btn-primary"
+                                        onclick="openBookModal(
+                                            {{ $sched->id }},
+                                            '{{ addslashes($sched->package->name ?? '') }}',
+                                            '{{ \Carbon\Carbon::parse($sched->visit_date)->translatedFormat('d M Y') }}',
+                                            '{{ $sched->start_time }} – {{ $sched->end_time }}',
+                                            {{ $sched->package->price_per_person ?? 0 }},
+                                            {{ $sched->package->min_persons ?? 1 }},
+                                            {{ $sched->package->max_persons ?? 20 }},
+                                            {{ $sched->available_slots }}
+                                        )">
+                                        <i class="fas fa-hand-pointer"></i> Pesan Sekarang
+                                    </button>
+                                @endif
+                            </td>
+                        </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+                @endif
+            </div>
+        </div>
+    </div>
+
+    {{-- ══════════════════════════════════
+         TAB: RESERVASI SAYA
+    ══════════════════════════════════ --}}
+    <div class="tab-panel" id="panel-reservasi">
+        <div class="card">
+            <div class="card-head">
+                <div class="card-title"><span class="ct-dot ct-dot-indigo"></span>Reservasi Saya</div>
+                @isset($myReservations)
+                <span class="chip chip-indigo">
+                    <i class="fas fa-bookmark" style="font-size:10px"></i>
+                    {{ $myReservations->count() }} Reservasi
+                </span>
+                @endisset
+            </div>
+            <div class="table-wrap">
+                @isset($myReservations)
+                @if($myReservations->isEmpty())
+                <div class="empty-state">
+                    <div class="empty-icon"><i class="fas fa-bookmark"></i></div>
+                    <div class="empty-title">Belum ada reservasi</div>
+                    <div class="empty-sub">Mulai pesan jadwal wisata untuk membuat reservasi</div>
+                </div>
+                @else
+                <table>
+                    <thead>
+                        <tr><th>Kode</th><th>Paket</th><th>Tanggal</th><th>Peserta</th><th>Total</th><th>Status</th><th>Aksi</th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach($myReservations as $rsv)
+                        <tr>
+                            <td style="font-family:monospace;font-size:12px;color:var(--n400)">{{ $rsv->booking_code }}</td>
+                            <td>
+                                <div class="pkg-name">{{ $rsv->package->name ?? '-' }}</div>
+                                <div class="pkg-desc">{{ $rsv->schedule ? \Carbon\Carbon::parse($rsv->schedule->visit_date)->translatedFormat('d M Y') : '-' }}</div>
+                            </td>
+                            <td>
+                                <div class="date-cell">
+                                    <strong>{{ $rsv->created_at->translatedFormat('d M Y') }}</strong>
+                                    <span>{{ $rsv->created_at->diffForHumans() }}</span>
+                                </div>
+                            </td>
+                            <td style="font-size:13px">{{ $rsv->num_persons }} orang</td>
+                            <td><span class="price-tag">Rp {{ number_format($rsv->total_price ?? 0, 0, ',', '.') }}</span></td>
+                            <td>
+                                @php
+                                    $sc = ['pending'=>'sp-pending','confirmed'=>'sp-confirmed','cancelled'=>'sp-cancelled'];
+                                    $sl = ['pending'=>'Menunggu','confirmed'=>'Dikonfirmasi','cancelled'=>'Dibatalkan'];
+                                @endphp
+                                <span class="status-pill {{ $sc[$rsv->status] ?? 'sp-pending' }}">
+                                    {{ $sl[$rsv->status] ?? $rsv->status }}
+                                </span>
+                            </td>
+                            <td>
+                                @if($rsv->status === 'pending')
+                                    <form method="POST" action="{{ route('user.reservations.cancel', $rsv->id) }}" onsubmit="return confirm('Yakin batalkan reservasi ini?')">
+                                        @csrf @method('PUT')
+                                        <button type="submit" class="btn btn-danger"><i class="fas fa-times"></i> Batal</button>
+                                    </form>
+                                @else
+                                    <span style="font-size:12px;color:var(--n400)">—</span>
+                                @endif
+                            </td>
+                        </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+                @endif
+                @else
+                <div class="empty-state">
+                    <div class="empty-icon"><i class="fas fa-bookmark"></i></div>
+                    <div class="empty-title">Belum ada reservasi</div>
+                    <div class="empty-sub">Mulai pesan jadwal wisata untuk membuat reservasi</div>
+                </div>
+                @endisset
+            </div>
+        </div>
+    </div>
+
+    {{-- ══════════════════════════════════
+         TAB: PEMBAYARAN
+    ══════════════════════════════════ --}}
+    <div class="tab-panel" id="panel-pembayaran">
+        <div class="card">
+            <div class="card-head">
+                <div class="card-title"><span class="ct-dot ct-dot-amber"></span>Pembayaran Saya</div>
+                @isset($myPayments)
+                @if($myPayments->where('status','unpaid')->count() > 0)
+                <span class="chip chip-red">
+                    <i class="fas fa-exclamation-circle" style="font-size:10px"></i>
+                    {{ $myPayments->where('status','unpaid')->count() }} Belum Lunas
+                </span>
+                @else
+                <span class="chip chip-green"><i class="fas fa-check" style="font-size:10px"></i> Lunas</span>
+                @endif
+                @endisset
+            </div>
+            <div class="table-wrap">
+                @isset($myPayments)
+                @if($myPayments->isEmpty())
+                <div class="empty-state">
+                    <div class="empty-icon"><i class="fas fa-receipt"></i></div>
+                    <div class="empty-title">Belum ada pembayaran</div>
+                    <div class="empty-sub">Data pembayaran akan tampil di sini setelah reservasi dikonfirmasi</div>
+                </div>
+                @else
+                <table>
+                    <thead>
+                        <tr><th>Kode Booking</th><th>Paket</th><th>Jumlah</th><th>Metode</th><th>Status</th><th>Aksi</th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach($myPayments as $pay)
+                        <tr>
+                            <td style="font-family:monospace;font-size:12px;color:var(--n400)">{{ $pay->reservation->booking_code ?? '-' }}</td>
+                            <td>
+                                <div class="pkg-name">{{ $pay->reservation->package->name ?? '-' }}</div>
+                                <div class="pkg-desc">{{ $pay->created_at->translatedFormat('d M Y') }}</div>
+                            </td>
+                            <td><span class="price-tag">Rp {{ number_format($pay->amount, 0, ',', '.') }}</span></td>
+                            <td style="font-size:12.5px;color:var(--n500);text-transform:capitalize">{{ $pay->payment_method ?? '-' }}</td>
+                            <td>
+                                @php
+                                    $ps = ['unpaid'=>'sp-unpaid','paid'=>'sp-paid','refunded'=>'sp-refunded'];
+                                    $pl = ['unpaid'=>'Belum Lunas','paid'=>'Lunas','refunded'=>'Refund'];
+                                @endphp
+                                <span class="status-pill {{ $ps[$pay->status] ?? 'sp-unpaid' }}">
+                                    {{ $pl[$pay->status] ?? $pay->status }}
+                                </span>
+                            </td>
+                            <td>
+                                @if($pay->status === 'unpaid')
+                                    <button class="btn btn-primary" onclick="openPayModal({{ $pay->id }}, {{ $pay->amount }}, '{{ $pay->reservation->booking_code ?? '' }}')">
+                                        <i class="fas fa-credit-card"></i> Bayar
+                                    </button>
+                                @else
+                                    <span style="font-size:12px;color:var(--n400)">—</span>
+                                @endif
+                            </td>
+                        </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+                @endif
+                @else
+                <div class="empty-state">
+                    <div class="empty-icon"><i class="fas fa-receipt"></i></div>
+                    <div class="empty-title">Belum ada pembayaran</div>
+                    <div class="empty-sub">Data pembayaran akan tampil setelah reservasi dikonfirmasi</div>
+                </div>
+                @endisset
+            </div>
+        </div>
+    </div>
+
+    {{-- ══════════════════════════════════
+         TAB: TIKET SAYA
+    ══════════════════════════════════ --}}
+    <div class="tab-panel" id="panel-tiket">
+        @isset($myTickets)
+        @if($myTickets->isEmpty())
+        <div class="card">
+            <div class="empty-state">
+                <div class="empty-icon"><i class="fas fa-ticket-alt"></i></div>
+                <div class="empty-title">Belum ada tiket</div>
+                <div class="empty-sub">Tiket digital akan diterbitkan setelah pembayaran lunas</div>
+            </div>
+        </div>
+        @else
+        @foreach($myTickets as $tkt)
+        <div class="ticket-card">
+            <div class="ticket-head">
+                <div class="ticket-head-left">
+                    <h3>{{ $tkt->reservation->package->name ?? 'Paket Wisata' }}</h3>
+                    <p>Cheppy Farm – Edu Wisata Baduy Luar</p>
+                </div>
+                <div class="ticket-code">{{ $tkt->ticket_code }}</div>
+            </div>
+            <div class="ticket-body">
+                <div class="ticket-detail">
+                    <div class="ticket-detail-label">Tanggal Kunjungan</div>
+                    <div class="ticket-detail-val">
+                        {{ $tkt->reservation->schedule ? \Carbon\Carbon::parse($tkt->reservation->schedule->visit_date)->translatedFormat('d M Y') : '-' }}
+                    </div>
+                </div>
+                <div class="ticket-detail">
+                    <div class="ticket-detail-label">Waktu</div>
+                    <div class="ticket-detail-val">
+                        {{ $tkt->reservation->schedule->start_time ?? '-' }} – {{ $tkt->reservation->schedule->end_time ?? '-' }}
+                    </div>
+                </div>
+                <div class="ticket-detail">
+                    <div class="ticket-detail-label">Peserta</div>
+                    <div class="ticket-detail-val">{{ $tkt->reservation->num_persons ?? '-' }} Orang</div>
+                </div>
+                <div class="ticket-detail">
+                    <div class="ticket-detail-label">Nama Pemesan</div>
+                    <div class="ticket-detail-val">{{ $user->name }}</div>
+                </div>
+            </div>
+            <div class="ticket-footer">
+                <span class="status-pill sp-confirmed"><i class="fas fa-check-circle"></i> Tiket Valid</span>
+                <div class="ticket-qr"><i class="fas fa-qrcode"></i></div>
+            </div>
+        </div>
+        @endforeach
+        @endif
+        @else
+        <div class="card">
+            <div class="empty-state">
+                <div class="empty-icon"><i class="fas fa-ticket-alt"></i></div>
+                <div class="empty-title">Belum ada tiket</div>
+                <div class="empty-sub">Tiket digital akan diterbitkan setelah pembayaran lunas</div>
+            </div>
+        </div>
+        @endisset
+    </div>
+
+    {{-- ══════════════════════════════════
+         TAB: PROFIL
+    ══════════════════════════════════ --}}
+    <div class="tab-panel" id="panel-profil">
+        <div class="card" style="max-width:560px">
+            <div class="card-head">
+                <div class="card-title"><span class="ct-dot ct-dot-green"></span>Profil Saya</div>
+            </div>
+            <div style="padding:1.5rem">
+                <form method="POST" action="{{ route('user.profile.update') }}">
+                    @csrf @method('PUT')
+                    <div class="form-group">
+                        <label class="form-label">Nama Lengkap <span>*</span></label>
+                        <input type="text" name="name" class="form-input" value="{{ $user->name }}" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Email</label>
+                        <input type="email" class="form-input" value="{{ $user->email }}" disabled style="background:var(--n50);color:var(--n400)">
+                        <p class="form-hint">Email tidak dapat diubah</p>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">No. WhatsApp</label>
+                        <input type="text" name="phone" class="form-input" value="{{ $user->phone ?? '' }}" placeholder="08xxxxxxxxxx">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Password Baru</label>
+                        <input type="password" name="password" class="form-input" placeholder="Kosongkan jika tidak diubah">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Konfirmasi Password</label>
+                        <input type="password" name="password_confirmation" class="form-input" placeholder="Ulangi password baru">
+                    </div>
+                    <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Simpan Perubahan</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+</div>{{-- /content --}}
+
+{{-- ═══ MOBILE BOTTOM NAV ═══ --}}
+<div class="mobile-nav">
+    <div class="mobile-nav-inner">
+        <button class="mob-nav-btn active" onclick="switchTab('dashboard',this)" id="mob-dashboard">
+            <i class="fas fa-th-large"></i><span>Home</span>
+        </button>
+        <button class="mob-nav-btn" onclick="switchTab('jadwal',this)" id="mob-jadwal">
+            <i class="fas fa-calendar-alt"></i><span>Jadwal</span>
+        </button>
+        <button class="mob-nav-btn" onclick="switchTab('reservasi',this)" id="mob-reservasi">
+            <i class="fas fa-bookmark"></i><span>Reservasi</span>
+        </button>
+        <button class="mob-nav-btn" onclick="switchTab('pembayaran',this)" id="mob-pembayaran">
+            <i class="fas fa-credit-card"></i><span>Bayar</span>
+        </button>
+        <button class="mob-nav-btn" onclick="switchTab('tiket',this)" id="mob-tiket">
+            <i class="fas fa-ticket-alt"></i><span>Tiket</span>
+        </button>
+    </div>
+</div>
+
+{{-- ═══ MODAL: PESAN JADWAL ═══ --}}
+<div class="modal-overlay" id="bookModal">
+    <div class="modal">
+        <div class="modal-head">
+            <div>
+                <div class="modal-title">Pesan Jadwal Wisata</div>
+                <div class="modal-subtitle" id="bm-subtitle">Isi data pemesanan di bawah ini</div>
+            </div>
+            <button class="modal-close" onclick="closeBookModal()"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="modal-body">
+            <div class="info-box" id="bm-info">
+                <i class="fas fa-info-circle"></i>
+                <div>
+                    <strong id="bm-pkg-name"></strong><br>
+                    <span id="bm-detail"></span>
+                </div>
+            </div>
+            <form method="POST" action="{{ route('user.reservations.store') }}" id="bookForm">
+                @csrf
+                <input type="hidden" name="schedule_id" id="bm-schedule-id">
+                <div class="form-group">
+                    <label class="form-label">Jumlah Peserta <span>*</span></label>
+                    <input type="number" name="num_persons" id="bm-persons" class="form-input"
+                        min="1" max="20" value="1" required oninput="calcTotal()">
+                    <p class="form-hint" id="bm-persons-hint">Min: 1 | Maks: 20 | Slot tersedia: 20</p>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Total Harga</label>
+                    <div style="padding:9px 13px;border-radius:var(--r-md);background:var(--g50);border:1.5px solid var(--g200);font-weight:600;color:var(--g700);font-size:15px" id="bm-total">Rp 0</div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Catatan (opsional)</label>
+                    <textarea name="notes" class="form-textarea" placeholder="Kebutuhan khusus, alergi, dll..."></textarea>
+                </div>
+            </form>
+        </div>
+        <div class="modal-foot">
+            <button class="btn btn-outline" onclick="closeBookModal()"><i class="fas fa-times"></i> Batal</button>
+            <button class="btn btn-primary" onclick="document.getElementById('bookForm').submit()">
+                <i class="fas fa-check"></i> Konfirmasi Pemesanan
+            </button>
+        </div>
+    </div>
+</div>
+
+{{-- ═══ MODAL: BAYAR ═══ --}}
+<div class="modal-overlay" id="payModal">
+    <div class="modal">
+        <div class="modal-head">
+            <div>
+                <div class="modal-title">Konfirmasi Pembayaran</div>
+                <div class="modal-subtitle" id="pm-subtitle">Upload bukti transfer</div>
+            </div>
+            <button class="modal-close" onclick="closePayModal()"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="modal-body">
+            <div class="info-box amber">
+                <i class="fas fa-exclamation-triangle"></i>
+                <div>Transfer ke <strong>BCA 1234567890 a/n Cheppy Farm</strong> sejumlah <strong id="pm-amount"></strong>. Kode booking: <strong id="pm-code"></strong>
+                </div>
+            </div>
+            <form method="POST" action="{{ route('user.payments.confirm') }}" id="payForm" enctype="multipart/form-data">
+                @csrf
+                <input type="hidden" name="payment_id" id="pm-id">
+                <div class="form-group">
+                    <label class="form-label">Metode Pembayaran <span>*</span></label>
+                    <select name="payment_method" class="form-select" required>
+                        <option value="">-- Pilih Metode --</option>
+                        <option value="transfer">Transfer Bank</option>
+                        <option value="qris">QRIS</option>
+                        <option value="cash">Cash</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Catatan / Nama Pengirim</label>
+                    <input type="text" name="notes" class="form-input" placeholder="Nama pengirim atau catatan transfer">
+                </div>
+            </form>
+        </div>
+        <div class="modal-foot">
+            <button class="btn btn-outline" onclick="closePayModal()"><i class="fas fa-times"></i> Batal</button>
+            <button class="btn btn-primary" onclick="document.getElementById('payForm').submit()">
+                <i class="fas fa-paper-plane"></i> Kirim Konfirmasi
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+// ── TAB SWITCHING ──────────────────────────────────────
+let currentTab = 'dashboard';
+
+function switchTab(tab, triggerEl) {
+    // Hide all panels
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.getElementById('panel-' + tab)?.classList.add('active');
+    currentTab = tab;
+
+    // Update nav-links active state
+    document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+    // Update page-tabs active state
+    document.querySelectorAll('.page-tab').forEach(t => t.classList.remove('active'));
+    // Update mobile nav active
+    document.querySelectorAll('.mob-nav-btn').forEach(b => b.classList.remove('active'));
+
+    // Find and activate the correct trigger buttons
+    document.querySelectorAll(`[onclick*="switchTab('${tab}'"]`).forEach(el => {
+        if (el.classList.contains('nav-link')) el.classList.add('active');
+        if (el.classList.contains('page-tab')) el.classList.add('active');
+        if (el.classList.contains('mob-nav-btn')) el.classList.add('active');
+    });
+
+    // Prevent link navigation
+    return false;
+}
+
+// ── DROPDOWN ──────────────────────────────────────────
+function toggleDropdown(el) {
+    el.classList.toggle('open');
+    event.stopPropagation();
+}
+function closeDropdown() {
+    document.getElementById('avatarBtn')?.classList.remove('open');
+}
+document.addEventListener('click', () => closeDropdown());
+
+// ── BOOK MODAL ────────────────────────────────────────
+let bmPrice = 0, bmMin = 1, bmMax = 20, bmSlots = 20;
+
+function openBookModal(schedId, pkgName, date, time, price, min, max, slots) {
+    bmPrice = price; bmMin = min; bmMax = max; bmSlots = slots;
+    document.getElementById('bm-schedule-id').value = schedId;
+    document.getElementById('bm-pkg-name').textContent = pkgName;
+    document.getElementById('bm-subtitle').textContent = date + ' · ' + time;
+    document.getElementById('bm-detail').textContent = date + ' | ' + time;
+    const inp = document.getElementById('bm-persons');
+    inp.min = min; inp.max = Math.min(max, slots); inp.value = min;
+    document.getElementById('bm-persons-hint').textContent =
+        `Min: ${min} | Maks: ${max} | Slot tersedia: ${slots}`;
+    calcTotal();
+    document.getElementById('bookModal').classList.add('open');
+}
+function closeBookModal() { document.getElementById('bookModal').classList.remove('open'); }
+function calcTotal() {
+    const n = parseInt(document.getElementById('bm-persons').value) || 0;
+    const t = n * bmPrice;
+    document.getElementById('bm-total').textContent = 'Rp ' + t.toLocaleString('id-ID');
+}
+
+// ── PAY MODAL ─────────────────────────────────────────
+function openPayModal(payId, amount, code) {
+    document.getElementById('pm-id').value = payId;
+    document.getElementById('pm-amount').textContent = 'Rp ' + amount.toLocaleString('id-ID');
+    document.getElementById('pm-code').textContent = code;
+    document.getElementById('pm-subtitle').textContent = 'Booking: ' + code;
+    document.getElementById('payModal').classList.add('open');
+}
+function closePayModal() { document.getElementById('payModal').classList.remove('open'); }
+
+// Close modals on overlay click
+document.querySelectorAll('.modal-overlay').forEach(overlay => {
+    overlay.addEventListener('click', function(e) {
+        if (e.target === this) {
+            this.classList.remove('open');
+        }
+    });
+});
+
+// ── HASH-BASED TAB ROUTING ────────────────────────────
+const hashMap = {
+    '#jadwal':'jadwal','#reservasi':'reservasi','#pembayaran':'pembayaran',
+    '#tiket':'tiket','#paket':'paket','#profil':'profil'
+};
+if (hashMap[location.hash]) switchTab(hashMap[location.hash], null);
+</script>
+
+</body>
+</html>
